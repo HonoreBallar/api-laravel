@@ -1,0 +1,29 @@
+# Dockerfile de développement pour Laravel 12
+# Utilisation prévue avec un volume : le code de l'hôte
+# est monté dans le conteneur, donc toute modification
+# locale est immédiatement visible dans Docker.
+
+FROM php:8.3-cli-alpine
+
+WORKDIR /var/www/html
+
+# Dépendances système minimales et extensions PHP nécessaires
+RUN apk add --no-cache \
+        icu-dev \
+        oniguruma-dev \
+    && docker-php-ext-install \
+        intl \
+        pdo_mysql \
+    && apk del icu-dev oniguruma-dev
+
+# Variables d'environnement pour le développement
+ENV APP_ENV=local \
+    APP_DEBUG=true \
+    APP_URL=http://localhost
+
+# Port HTTP exposé
+EXPOSE 8000
+
+# Lancer le serveur PHP intégré en pointant sur public/index.php
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]
+
